@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI — AI Study Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Playfair+Display:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #faf7f2;
+      --cream2: #f3ede3;
+      --brown: #2c1810;
+      --brown2: #4a2f24;
+      --amber: #d97706;
+      --amber2: #f59e0b;
+      --amber-light: #fef3c7;
+      --sage: #4a7c59;
+      --sage-light: #d1fae5;
+      --rose: #be185d;
+      --rose-light: #fce7f3;
+      --blue: #1d4ed8;
+      --blue-light: #dbeafe;
+      --text: #1c1917;
+      --text2: #57534e;
+      --text3: #a8a29e;
+      --border: #e7e2d8;
+      --border2: #d4c9b8;
+      --white: #ffffff;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+      --shadow-lg: 0 4px 6px rgba(0,0,0,0.07), 0 12px 40px rgba(0,0,0,0.1);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--brown);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--amber);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .header-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      background: var(--amber-light);
+      border: 1px solid #fde68a;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    .hero {
+      margin-bottom: 48px;
+      max-width: 640px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 20px;
+      height: 1px;
+      background: var(--amber);
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text2);
+      line-height: 1.75;
+      font-weight: 300;
+    }
+
+    .input-wrapper {
+      background: var(--white);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .input-top { padding: 20px 24px 0; }
+
+    .input-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.97rem;
+      color: var(--text);
+      line-height: 1.7;
+      resize: vertical;
+      background: transparent;
+      padding-bottom: 16px;
+    }
+
+    textarea::placeholder { color: var(--text3); font-weight: 300; }
+
+    .input-bottom {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+    }
+
+    .mode-chip {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      background: var(--white);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-chip:hover { border-color: var(--amber); color: var(--amber); }
+    .mode-chip.active {
+      background: var(--brown);
+      border-color: var(--brown);
+      color: var(--cream);
+    }
+
+    .char-info {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text3);
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 17px 24px;
+      background: var(--brown);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+      margin-bottom: 48px;
+    }
+
+    .generate-btn:hover {
+      background: var(--brown2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(44,24,16,0.25);
+    }
+
+    .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-icon { font-size: 1.1rem; }
+
+    .error-box {
+      display: none;
+      padding: 14px 18px;
+      background: var(--rose-light);
+      border: 1px solid #fbcfe8;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--rose);
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .error-box.show { display: block; }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+    }
+    .loading.show { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+    .loading-ring {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      animation: pulse-text 2s infinite;
+    }
+
+    @keyframes pulse-text { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    .results { display: none; }
+    .results.show { display: block; }
+
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .tab-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 10px 24px;
+      border: none;
+      background: transparent;
+      color: var(--text3);
+      cursor: pointer;
+      transition: all 0.15s;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      letter-spacing: -0.01em;
+    }
+
+    .tab-btn:hover { color: var(--text2); }
+    .tab-btn.active {
+      color: var(--brown);
+      border-bottom-color: var(--amber);
+      font-weight: 600;
+    }
+
+    .results-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .results-topic {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--brown);
+      letter-spacing: -0.01em;
+    }
+
+    .results-topic span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: var(--text3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .new-session-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--white);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .new-session-btn:hover { border-color: var(--brown); color: var(--brown); }
+
+    .summary-block {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .block-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .copy-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text3);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .summary-text {
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    .summary-text strong { color: var(--brown); font-weight: 600; }
+
+    .key-points-grid { display: grid; gap: 10px; margin-bottom: 24px; }
+
+    .key-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s;
+    }
+
+    .key-point:hover { border-color: var(--amber2); box-shadow: 0 2px 8px rgba(217,119,6,0.08); }
+
+    .kp-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--amber2);
+      min-width: 24px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .kp-text { font-size: 0.95rem; color: var(--text); line-height: 1.6; }
+    .kp-text strong { color: var(--brown); font-weight: 600; }
+
+    .flashcards-info {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text3);
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+    }
+
+    .flashcards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .flashcard {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      cursor: pointer;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flashcard::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--amber);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .flashcard:hover { border-color: var(--amber2); box-shadow: 0 4px 20px rgba(217,119,6,0.1); transform: translateY(-2px); }
+    .flashcard:hover::before { opacity: 1; }
+    .flashcard.flipped::before { background: var(--sage); opacity: 1; }
+    .flashcard.flipped .card-front { display: none; }
+    .flashcard:not(.flipped) .card-back { display: none; }
+
+    .card-side {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .card-front .card-side { color: var(--amber); }
+    .card-back .card-side { color: var(--sage); }
+    .card-text { font-size: 0.92rem; color: var(--text); line-height: 1.6; flex: 1; }
+    .card-flip-hint { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--text3); margin-top: 10px; }
+
+    .flashcard-actions { display: flex; gap: 10px; }
+
+    .small-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--white);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .small-btn:hover { border-color: var(--brown); color: var(--brown); }
+
+    .quiz-list { display: grid; gap: 20px; margin-bottom: 20px; }
+
+    .quiz-q {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--brown);
+      margin-bottom: 18px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+
+    .q-options { display: grid; gap: 8px; }
+
+    .q-option {
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      background: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-option-letter {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text3);
+      min-width: 18px;
+    }
+
+    .q-option:hover:not(:disabled) { border-color: var(--brown2); background: var(--cream2); color: var(--brown); }
+    .q-option.selected { border-color: var(--amber2); background: var(--amber-light); color: var(--brown); }
+    .q-option.selected .q-option-letter { color: var(--amber); }
+    .q-option.correct { border-color: var(--sage); background: var(--sage-light); color: var(--sage); }
+    .q-option.correct .q-option-letter { color: var(--sage); }
+    .q-option.wrong { border-color: var(--rose); background: var(--rose-light); color: var(--rose); }
+    .q-option:disabled { cursor: default; }
+
+    .q-explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 18px;
+      background: var(--cream2);
+      border-radius: 8px;
+      border-left: 3px solid var(--amber);
+      font-size: 0.88rem;
+      color: var(--text2);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .q-explanation.show { display: block; }
+    .q-explanation strong { color: var(--brown); font-weight: 600; }
+
+    .score-card {
+      display: none;
+      background: var(--brown);
+      border-radius: 14px;
+      padding: 28px 32px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--cream);
+    }
+
+    .score-card.show { display: block; }
+
+    .score-big {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--amber2);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .score-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: rgba(250,247,242,0.5);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .check-btn {
+      padding: 12px 24px;
+      background: var(--brown);
+      color: var(--cream);
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .check-btn:hover { background: var(--brown2); transform: translateY(-1px); }
+
+    .empty-state { text-align: center; padding: 80px 24px; }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 20px; opacity: 0.3; }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--brown);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .empty-state p { font-size: 0.92rem; color: var(--text3); font-weight: 300; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--amber2); }
+
+    .fade-up { animation: fadeUp 0.35s ease forwards; }
+    .d1 { animation-delay: 0.05s; opacity: 0; }
+    .d2 { animation-delay: 0.1s; opacity: 0; }
+    .d3 { animation-delay: 0.15s; opacity: 0; }
+    .d4 { animation-delay: 0.2s; opacity: 0; }
+    .d5 { animation-delay: 0.25s; opacity: 0; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 32px 20px 60px; }
+      .flashcards-grid { grid-template-columns: 1fr; }
+      .tab-btn { padding: 10px 14px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <span class="logo-dot"></span>
+        StudyAI
+      </a>
+      <span class="header-pill">Powered by Claude</span>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <div class="hero">
+      <div class="hero-eyebrow">AI Study Assistant</div>
+      <h1>Learn anything,<br/><em>faster.</em></h1>
+      <p>Paste your notes or any topic. Get a clean summary, key points, flashcards, and a quiz — instantly generated by AI.</p>
+    </div>
+
+    <div class="input-wrapper">
+      <div class="input-top">
+        <label class="input-label" for="notes-input">Your notes or topic</label>
+        <textarea id="notes-input" placeholder="Paste your notes, a paragraph from a textbook, a topic like 'The Water Cycle', or anything you want to study..."></textarea>
+      </div>
+      <div class="input-bottom">
+        <div class="mode-row">
+          <span class="mode-label">Mode —</span>
+          <button class="mode-chip active" data-mode="balanced">Balanced</button>
+          <button class="mode-chip" data-mode="detailed">Detailed</button>
+          <button class="mode-chip" data-mode="concise">Concise</button>
+        </div>
+        <span class="char-info" id="char-count">0 chars</span>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <button class="generate-btn" id="generate-btn">
+      <span class="btn-icon">✦</span>
+      <span id="btn-text">Generate Study Materials</span>
+    </button>
+
+    <div class="loading" id="loading">
+      <div class="loading-ring"></div>
+      <div class="loading-text" id="loading-text">Analyzing your notes...</div>
+    </div>
+
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📚</div>
+      <h3>Ready when you are</h3>
+      <p>Paste your notes above and hit generate</p>
+    </div>
+
+    <div class="results" id="results">
+      <div class="results-top">
+        <div class="results-topic">
+          <span>Study Session</span>
+          <span id="topic-name">Loading...</span>
+        </div>
+        <button class="new-session-btn" onclick="resetAll()">← New Session</button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="summary">Summary</button>
+        <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+        <button class="tab-btn" data-tab="quiz">Quiz</button>
+      </div>
+
+      <div id="tab-summary">
+        <div class="summary-block fade-up">
+          <div class="block-label">
+            Summary
+            <button class="copy-btn" onclick="copyEl('summary-text')">Copy</button>
+          </div>
+          <div class="summary-text" id="summary-text"></div>
+        </div>
+        <div class="block-label" style="margin-bottom:12px;">Key Points</div>
+        <div class="key-points-grid" id="key-points"></div>
+      </div>
+
+      <div id="tab-flashcards" style="display:none;">
+        <div class="flashcards-info">Click any card to flip it and reveal the answer</div>
+        <div class="flashcards-grid" id="flashcards-grid"></div>
+        <div class="flashcard-actions">
+          <button class="small-btn" onclick="resetFlashcards()">Reset All</button>
+          <button class="small-btn" onclick="shuffleCards()">Shuffle</button>
+        </div>
+      </div>
+
+      <div id="tab-quiz" style="display:none;">
+        <div class="score-card" id="score-card">
+          <div class="score-big" id="score-num">0/0</div>
+          <div class="score-sub">Quiz Complete</div>
+        </div>
+        <div class="quiz-list" id="quiz-list"></div>
+        <div class="quiz-actions">
+          <button class="check-btn" id="check-btn" onclick="checkAnswers()">Check Answers</button>
+          <button class="small-btn" onclick="resetQuiz()">Reset Quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'balanced';
+    let data = null;
+    let cardOrder = [];
+    let answers = {};
+
+    const inp = document.getElementById('notes-input');
+    inp.addEventListener('input', () => {
+      document.getElementById('char-count').textContent = inp.value.length + ' chars';
+    });
+
+    document.querySelectorAll('.mode-chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('.mode-chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        mode = c.dataset.mode;
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.tab;
+        document.getElementById('tab-summary').style.display = t === 'summary' ? 'block' : 'none';
+        document.getElementById('tab-flashcards').style.display = t === 'flashcards' ? 'block' : 'none';
+        document.getElementById('tab-quiz').style.display = t === 'quiz' ? 'block' : 'none';
+      });
+    });
+
+    const msgs = [
+      'Analyzing your notes...',
+      'Extracting key concepts...',
+      'Building flashcards...',
+      'Writing quiz questions...',
+      'Almost done...'
+    ];
+
+    document.getElementById('generate-btn').addEventListener('click', async () => {
+      const text = inp.value.trim();
+      if (!text || text.length < 8) {
+        showErr('Please enter some notes or a topic to study.');
+        return;
+      }
+      hideErr();
+      setLoading(true);
+
+      let mi = 0;
+      const t = setInterval(() => {
+        mi = (mi + 1) % msgs.length;
+        document.getElementById('loading-text').textContent = msgs[mi];
+      }, 2000);
+
+      const modeMap = {
+        balanced: '5 key points, 6 flashcards, 4 quiz questions',
+        detailed: '8 key points, 8 flashcards, 6 quiz questions',
+        concise: '3 key points, 4 flashcards, 3 quiz questions'
+      };
+
+      const prompt = `You are a study assistant. Generate structured study materials from the following content.
+
+Mode: ${modeMap[mode]}
+
+Content:
+"""
+${text}
+"""
+
+Respond ONLY with valid JSON, no markdown fences, no extra text:
+{
+  "topic": "Short title (max 6 words)",
+  "summary": "Clear paragraph summary of main ideas",
+  "keyPoints": ["Point with <strong>key term</strong> bolded", "Point 2", "Point 3"],
+  "flashcards": [
+    { "front": "Question or term", "back": "Answer or definition" }
+  ],
+  "quiz": [
+    {
+      "question": "Question text?",
+      "options": ["A", "B", "C", "D"],
+      "correct": 0,
+      "explanation": "Why this answer is correct"
+    }
+  ]
+}`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        clearInterval(t);
+        const d = await res.json();
+        let raw = d.content[0].text.trim();
+        let parsed;
+        try { parsed = JSON.parse(raw); }
+        catch { const m = raw.match(/\{[\s\S]*\}/); parsed = m ? JSON.parse(m[0]) : null; }
+        if (!parsed) throw new Error('parse failed');
+
+        data = parsed;
+        cardOrder = parsed.flashcards.map((_,i) => i);
+        render(parsed);
+
+      } catch(e) {
+        clearInterval(t);
+        showErr('Something went wrong. Please try again.');
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function render(d) {
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('results').classList.add('show');
+      document.getElementById('topic-name').textContent = d.topic;
+      document.getElementById('summary-text').innerHTML = d.summary;
+
+      document.getElementById('key-points').innerHTML = d.keyPoints.map((p,i) => `
+        <div class="key-point fade-up d${Math.min(i+1,5)}">
+          <div class="kp-num">${i+1}.</div>
+          <div class="kp-text">${p}</div>
+        </div>`).join('');
+
+      renderCards(d.flashcards);
+      renderQuiz(d.quiz);
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-tab="summary"]').classList.add('active');
+      document.getElementById('tab-summary').style.display = 'block';
+      document.getElementById('tab-flashcards').style.display = 'none';
+      document.getElementById('tab-quiz').style.display = 'none';
+    }
+
+    function renderCards(cards) {
+      document.getElementById('flashcards-grid').innerHTML = cardOrder.map((idx,i) => {
+        const c = cards[idx];
+        return `
+          <div class="flashcard fade-up d${Math.min(i+1,5)}" onclick="this.classList.toggle('flipped')">
+            <div class="card-front">
+              <div class="card-side">Question</div>
+              <div class="card-text">${c.front}</div>
+              <div class="card-flip-hint">Tap to reveal →</div>
+            </div>
+            <div class="card-back">
+              <div class="card-side">Answer</div>
+              <div class="card-text">${c.back}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderQuiz(questions) {
+      answers = {};
+      document.getElementById('score-card').classList.remove('show');
+      document.getElementById('check-btn').style.display = 'inline-block';
+      document.getElementById('quiz-list').innerHTML = questions.map((q,qi) => `
+        <div class="quiz-q fade-up d${Math.min(qi+1,5)}">
+          <div class="q-num">Question ${qi+1}</div>
+          <div class="q-text">${q.question}</div>
+          <div class="q-options">
+            ${q.options.map((opt,oi) => `
+              <button class="q-option" data-qi="${qi}" data-oi="${oi}" onclick="pick(this,${qi},${oi})">
+                <span class="q-option-letter">${String.fromCharCode(65+oi)}</span>
+                ${opt}
+              </button>`).join('')}
+          </div>
+          <div class="q-explanation" id="exp-${qi}"><strong>Note:</strong> ${q.explanation}</div>
+        </div>`).join('');
+    }
+
+    function pick(btn, qi, oi) {
+      document.querySelectorAll(`[data-qi="${qi}"]`).forEach(b => {
+        b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+      answers[qi] = oi;
+    }
+
+    function checkAnswers() {
+      if (!data) return;
+      let score = 0;
+      data.quiz.forEach((q,qi) => {
+        document.querySelectorAll(`[data-qi="${qi}"]`).forEach(b => {
+          b.disabled = true;
+          b.classList.remove('selected');
+        });
+        const correct = document.querySelector(`[data-qi="${qi}"][data-oi="${q.correct}"]`);
+        if (correct) correct.classList.add('correct');
+        if (answers[qi] !== undefined) {
+          if (answers[qi] === q.correct) score++;
+          else {
+            const wrong = document.querySelector(`[data-qi="${qi}"][data-oi="${answers[qi]}"]`);
+            if (wrong) wrong.classList.add('wrong');
+          }
+        }
+        document.getElementById(`exp-${qi}`).classList.add('show');
+      });
+      document.getElementById('score-num').textContent = `${score}/${data.quiz.length}`;
+      document.getElementById('score-card').classList.add('show');
+      document.getElementById('check-btn').style.display = 'none';
+      document.getElementById('score-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetQuiz() { if (data) renderQuiz(data.quiz); }
+
+    function resetFlashcards() {
+      document.querySelectorAll('.flashcard').forEach(c => c.classList.remove('flipped'));
+    }
+
+    function shuffleCards() {
+      if (!data) return;
+      cardOrder = [...Array(data.flashcards.length).keys()].sort(() => Math.random() - 0.5);
+      renderCards(data.flashcards);
+    }
+
+    function setLoading(on) {
+      document.getElementById('generate-btn').disabled = on;
+      document.getElementById('btn-text').textContent = on ? 'Generating...' : 'Generate Study Materials';
+      document.getElementById('loading').classList.toggle('show', on);
+      if (on) {
+        document.getElementById('results').classList.remove('show');
+        document.getElementById('empty-state').style.display = 'none';
+      }
+    }
+
+    function showErr(msg) {
+      const b = document.getElementById('error-box');
+      b.textContent = msg;
+      b.classList.add('show');
+    }
+
+    function hideErr() { document.getElementById('error-box').classList.remove('show'); }
+
+    function copyEl(id) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        const btn = el.closest('.summary-block')?.querySelector('.copy-btn');
+        if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000); }
+      });
+    }
+
+    function resetAll() {
+      data = null;
+      inp.value = '';
+      document.getElementById('char-count').textContent = '0 chars';
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('empty-state').style.display = 'block';
+      hideErr();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
